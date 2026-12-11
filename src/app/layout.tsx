@@ -12,8 +12,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "VijaySRJ’s Stories",
-  description: "A private home for short stories",
-  robots: { index: false, follow: false },
+  description: "Short stories by VijaySRJ",
 };
 
 export const viewport: Viewport = {
