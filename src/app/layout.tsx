@@ -11,7 +11,7 @@ const cormorant = Cormorant_Garamond({
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Dreamy Stories",
+  title: "VijaySRJ’s Stories",
   description: "A private home for short stories",
   robots: { index: false, follow: false },
 };

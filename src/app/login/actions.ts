@@ -19,11 +19,11 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
     path: "/",
     maxAge: SESSION_MAX_AGE,
   });
-  redirect("/");
+  redirect("/write");
 }
 
 export async function logout() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
-  redirect("/login");
+  redirect("/");
 }

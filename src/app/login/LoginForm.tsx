@@ -8,9 +8,9 @@ export default function LoginForm() {
   return (
     <form action={action} className="glass w-full max-w-sm rounded-3xl p-8 space-y-6">
       <div className="space-y-2 text-center">
-        <p className="text-sm uppercase tracking-[0.3em] text-lilac/70">Private library</p>
-        <h1 className="font-display text-4xl text-moon">Dreamy Stories</h1>
-        <p className="text-sm text-moon/60">Whisper the password to enter.</p>
+        <p className="text-sm uppercase tracking-[0.3em] text-lilac/70">Writer’s door</p>
+        <h1 className="font-display text-4xl text-moon">VijaySRJ’s Stories</h1>
+        <p className="text-sm text-moon/60">Whisper the password to write.</p>
       </div>
       <input
         name="password"
