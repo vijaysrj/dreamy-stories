@@ -25,12 +25,41 @@ const SCHEMA = [
      updated_at INTEGER NOT NULL
    )`,
   `CREATE INDEX IF NOT EXISTS stories_updated ON stories(updated_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS story_versions (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+     title TEXT NOT NULL,
+     content TEXT NOT NULL,
+     word_count INTEGER NOT NULL DEFAULT 0,
+     created_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS story_versions_story ON story_versions(story_id, created_at DESC)`,
 ];
+
+// Columns added after the first release; ALTER fails harmlessly if they already exist.
+const ADDED_COLUMNS = [
+  `ALTER TABLE stories ADD COLUMN slug TEXT`,
+  `ALTER TABLE stories ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'`,
+  `ALTER TABLE stories ADD COLUMN collection TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE stories ADD COLUMN published_at INTEGER`,
+];
+
+async function migrate(c: Client) {
+  await c.batch(SCHEMA, "write");
+  for (const sql of ADDED_COLUMNS) {
+    try {
+      await c.execute(sql);
+    } catch (e) {
+      if (!/duplicate column/i.test(String((e as Error).message))) throw e;
+    }
+  }
+  await c.execute(`CREATE UNIQUE INDEX IF NOT EXISTS stories_slug ON stories(slug)`);
+}
 
 export async function db(): Promise<Client> {
   const c = getClient();
   if (!ready) {
-    ready = c.batch(SCHEMA, "write").then(() => undefined).catch((e) => {
+    ready = migrate(c).catch((e) => {
       ready = null;
       throw e;
     });

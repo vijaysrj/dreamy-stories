@@ -1,38 +1,54 @@
-import Link from "next/link";
-import { db } from "@/lib/db";
-import { isWriter } from "@/lib/auth";
+import SiteHeader from "@/components/SiteHeader";
+import StoryCard from "@/components/StoryCard";
+import Filters from "@/components/Filters";
+import { listFacets, listStories } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const [c, writer] = await Promise.all([db(), isWriter()]);
-  const r = await c.execute("SELECT COUNT(*) AS n FROM stories WHERE status = 'published'");
-  const count = Number(r.rows[0].n);
+export default async function Library({ searchParams }: PageProps<"/">) {
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+  const q = one(sp.q)?.slice(0, 100);
+  const tag = one(sp.tag);
+  const collection = one(sp.collection);
+  const [stories, facets] = await Promise.all([
+    listStories({ publishedOnly: true, q, tag, collection }),
+    listFacets(true),
+  ]);
+  const filtering = Boolean(q || tag || collection);
 
   return (
-    <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between">
-        <span className="font-display text-2xl text-moon">VijaySRJ’s Stories</span>
-        {writer ? (
-          <Link href="/write" className="btn-glow rounded-full px-4 py-1.5 text-sm font-medium text-night">
-            Write
-          </Link>
-        ) : (
-          <Link href="/login" className="text-sm text-moon/40 hover:text-moon/80 transition">
-            Writer’s door
-          </Link>
-        )}
-      </header>
-
-      <section className="flex flex-1 flex-col items-center justify-center text-center">
-        <div className="glass max-w-lg rounded-3xl px-8 py-12">
-          <p className="text-sm uppercase tracking-[0.3em] text-lilac/70">The library</p>
-          <h1 className="mt-3 font-display text-5xl italic text-moon">
-            {count === 0 ? "A blank sky, waiting." : `${count} ${count === 1 ? "story" : "stories"}`}
-          </h1>
-          <p className="mt-4 text-moon/60">Stories will appear here as they are published.</p>
-        </div>
+    <main className="relative z-10 mx-auto min-h-dvh max-w-6xl px-5 pb-20 pt-6 sm:px-8 sm:pt-8">
+      <SiteHeader />
+      <section className="mx-auto max-w-2xl py-14 text-center sm:py-20">
+        <p className="text-xs uppercase tracking-[0.35em] text-lilac/70">Short stories</p>
+        <h1 className="mt-4 font-display text-5xl italic leading-tight text-moon sm:text-6xl">
+          Tales told under a quieter sky
+        </h1>
       </section>
+
+      {(stories.length > 0 || filtering) && (
+        <div className="mb-8">
+          <Filters basePath="/" q={q} tag={tag} collection={collection} tags={facets.tags} collections={facets.collections} />
+        </div>
+      )}
+
+      {stories.length === 0 ? (
+        <div className="glass mx-auto max-w-md rounded-3xl px-8 py-12 text-center">
+          <p className="font-display text-3xl italic text-moon">
+            {filtering ? "No stories match that." : "A blank sky, waiting."}
+          </p>
+          <p className="mt-3 text-sm text-moon/55">
+            {filtering ? "Try another word or clear the filters." : "Stories will appear here as they are published."}
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {stories.map((s) => (
+            <StoryCard key={s.id} story={s} href={`/s/${s.slug}`} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
