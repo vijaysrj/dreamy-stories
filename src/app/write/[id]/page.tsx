@@ -4,6 +4,8 @@ import Editor from "./Editor";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Editing · VijaySRJ’s Stories", robots: { index: false } };
+// Image generation runs inside this page's server actions and can take ~20 s.
+export const maxDuration = 60;
 
 export default async function EditStory({ params }: PageProps<"/write/[id]">) {
   const { id } = await params;

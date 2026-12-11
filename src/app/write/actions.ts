@@ -121,6 +121,7 @@ export async function deleteStory(id: string) {
   await c.batch(
     [
       { sql: "DELETE FROM story_versions WHERE story_id = ?", args: [id] },
+      { sql: "DELETE FROM story_images WHERE story_id = ?", args: [id] },
       { sql: "DELETE FROM stories WHERE id = ?", args: [id] },
     ],
     "write",

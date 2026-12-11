@@ -34,6 +34,16 @@ const SCHEMA = [
      created_at INTEGER NOT NULL
    )`,
   `CREATE INDEX IF NOT EXISTS story_versions_story ON story_versions(story_id, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS story_images (
+     id TEXT PRIMARY KEY,
+     story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+     url TEXT NOT NULL,
+     prompt TEXT NOT NULL,
+     source TEXT NOT NULL DEFAULT 'prompt',
+     aspect TEXT NOT NULL DEFAULT '16:9',
+     created_at INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS story_images_story ON story_images(story_id, created_at DESC)`,
 ];
 
 // Columns added after the first release; ALTER fails harmlessly if they already exist.

@@ -15,6 +15,7 @@ import {
   updateStoryMeta,
   type VersionInfo,
 } from "../actions";
+import ImagePanel from "./ImagePanel";
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
@@ -46,6 +47,8 @@ export default function Editor({
   const [collection, setCollection] = useState(story.collection);
   const [focusMode, setFocusMode] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [imagesOpen, setImagesOpen] = useState(false);
+  const [coverUrl, setCoverUrl] = useState(story.coverUrl);
   const [, startTransition] = useTransition();
 
   const titleRef = useRef(title);
@@ -142,6 +145,7 @@ export default function Editor({
       if (e.key === "Escape") {
         setFocusMode(false);
         setPanelOpen(false);
+        setImagesOpen(false);
       }
     };
     document.addEventListener("visibilitychange", onHide);
@@ -172,7 +176,7 @@ export default function Editor({
     });
   };
 
-  const saveMeta = (meta: { tags?: string[]; collection?: string }) => {
+  const saveMeta = (meta: { tags?: string[]; collection?: string; coverUrl?: string | null }) => {
     startTransition(() => updateStoryMeta(story.id, meta));
   };
 
@@ -221,6 +225,12 @@ export default function Editor({
               title="Focus mode (Esc to leave)"
             >
               Focus
+            </button>
+            <button
+              onClick={() => setImagesOpen(true)}
+              className="rounded-full border border-white/10 px-3 py-1 text-sm text-moon/70 transition hover:border-lilac/50 hover:text-moon"
+            >
+              Images
             </button>
             <button
               onClick={() => setPanelOpen(true)}
@@ -280,6 +290,23 @@ export default function Editor({
           {(counts?.words ?? 0).toLocaleString("en-IN")} words · {minutes} min read
         </div>
       </div>
+
+      {imagesOpen && (
+        <ImagePanel
+          storyId={story.id}
+          coverUrl={coverUrl}
+          onClose={() => setImagesOpen(false)}
+          beforeStoryPrompt={doSave}
+          onSetCover={(url) => {
+            setCoverUrl(url);
+            saveMeta({ coverUrl: url });
+          }}
+          onInsert={(img) => {
+            editor?.chain().focus().setImage({ src: img.url, alt: img.prompt }).run();
+            setImagesOpen(false);
+          }}
+        />
+      )}
 
       {panelOpen && (
         <DetailsPanel
